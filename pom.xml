@@ -10,7 +10,7 @@
     <packaging>jar</packaging>
 
     <name>filer</name>
-    <description>Java library for reliable file moving, copying, validation, and extensible error handling</description>
+    <description>Non-blocking Java 21 library for reliable file moving, copying, validation, and extensible error handling</description>
     <url>https://github.com/alex-vagin/filer</url>
 
     <licenses>
@@ -41,35 +41,16 @@
         <java.version>21</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
 
-        <lombok.version>1.18.48</lombok.version>
         <slf4j.version>2.0.17</slf4j.version>
-        <commons-io.version>2.19.0</commons-io.version>
-        <commons-text.version>1.15.0</commons-text.version>
         <twelvemonkeys.version>3.13.0</twelvemonkeys.version>
         <junit.version>6.0.1</junit.version>
     </properties>
 
     <dependencies>
         <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <version>${lombok.version}</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
             <version>${slf4j.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-text</artifactId>
-            <version>${commons-text.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>commons-io</groupId>
-            <artifactId>commons-io</artifactId>
-            <version>${commons-io.version}</version>
         </dependency>
         <dependency>
             <groupId>com.twelvemonkeys.imageio</groupId>
@@ -109,13 +90,6 @@
                 <version>3.15.0</version>
                 <configuration>
                     <release>${java.version}</release>
-                    <annotationProcessorPaths>
-                        <path>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                            <version>${lombok.version}</version>
-                        </path>
-                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
 

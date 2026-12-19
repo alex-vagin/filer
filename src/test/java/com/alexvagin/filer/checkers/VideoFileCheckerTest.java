@@ -13,7 +13,7 @@ class VideoFileCheckerTest {
     @Test
     void test() {
         VideoFileChecker videoFileChecker = VideoFileChecker.builder()
-                .pathToFFMPEG("ffmpeg.exe")
+                .ffmpegPath("ffmpeg.exe")
                 .build();
 
         String resource = this.getClass().getClassLoader().getResource("test.mp4").getPath().substring(1);

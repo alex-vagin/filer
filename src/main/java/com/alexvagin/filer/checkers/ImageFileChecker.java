@@ -1,7 +1,8 @@
-package com.alexvagin.filedom.checkers;
+package com.alexvagin.filer.checkers;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,6 +18,7 @@ import java.util.Iterator;
 import java.util.Locale;
 
 @Data
+@EqualsAndHashCode(callSuper = true)
 public class ImageFileChecker extends FileChecker {
     private static final Logger LOG = LoggerFactory.getLogger(ImageFileChecker.class);
 

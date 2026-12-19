@@ -1,4 +1,4 @@
-package com.alexvagin.filedom.checkers;
+package com.alexvagin.filer.checkers;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

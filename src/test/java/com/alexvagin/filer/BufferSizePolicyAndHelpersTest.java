@@ -19,8 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * EN: Unit tests for {@link BufferSizePolicy}, filename sanitization/truncation helpers, and content checkers.
- * RU: Юнит-тесты для {@link BufferSizePolicy}, санитизации/обрезки имён и чекеров содержимого.
+ * Unit tests for {@link BufferSizePolicy}, filename sanitization/truncation helpers, and content checkers.
  */
 class BufferSizePolicyAndHelpersTest {
 

@@ -30,11 +30,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * EN: Classifies low-level {@link IOException} instances and OS path constraints into specific
+ * Classifies low-level {@link IOException} instances and OS path constraints into specific
  * {@link FileError} subclasses so targeted user and prebuilt handlers trigger accurately even on TOCTOU races.
- * <p>
- * RU: Классифицирует низкоуровневые {@link IOException} и ограничения ОС в конкретные подклассы
- * {@link FileError}, чтобы целевые пользовательские и prebuilt-обработчики срабатывали даже при гонках TOCTOU.
  */
 public final class IoErrorClassifier {
 
@@ -52,8 +49,7 @@ public final class IoErrorClassifier {
     }
 
     /**
-     * EN: Checks whether a file currently has a read-only attribute (Windows DOS attribute or non-writable POSIX file).
-     * RU: Проверяет, установлен ли у файла атрибут read-only (Windows DOS или отсутствие права записи POSIX).
+     * Checks whether a file currently has a read-only attribute (Windows DOS attribute or non-writable POSIX file).
      */
     public static boolean isReadOnly(Path path) {
         if (path == null || !Files.exists(path)) {
@@ -65,17 +61,14 @@ public final class IoErrorClassifier {
                 return true;
             }
         } catch (UnsupportedOperationException | IOException ignored) {
-            // EN: Non-DOS filesystem; check Files.isWritable below. / RU: Не-DOS ФС; проверяем Files.isWritable ниже.
+            // Non-DOS filesystem; check Files.isWritable below.
         }
         return !Files.isWritable(path);
     }
 
     /**
-     * EN: Validates target filename and path length constraints before touching the destination directory.
+     * Validates target filename and path length constraints before touching the destination directory.
      * Returns {@code null} if valid, or a {@link PathTooLongError} / {@link InvalidTargetNameError}.
-     * <p>
-     * RU: Проверяет корректность имени и длины целевого пути до обращения к целевому каталогу.
-     * Возвращает {@code null}, если путь корректен, иначе {@link PathTooLongError} или {@link InvalidTargetNameError}.
      */
     public static FileError validateTargetPath(Path source, Path target, boolean strictWindowsPathLength) {
         if (target == null || target.getFileName() == null) {
@@ -122,8 +115,7 @@ public final class IoErrorClassifier {
     }
 
     /**
-     * EN: Classifies an {@link IOException} thrown while opening/probing the source file.
-     * RU: Классифицирует {@link IOException}, возникшее при открытии/проверке исходного файла.
+     * Classifies an {@link IOException} thrown while opening/probing the source file.
      */
     public static FileError classifySourceAccessError(Path source, Path target, IOException e) {
         if (e instanceof NoSuchFileException) {
@@ -136,8 +128,7 @@ public final class IoErrorClassifier {
     }
 
     /**
-     * EN: Classifies an {@link IOException} thrown during transfer, move, or commit.
-     * RU: Классифицирует {@link IOException}, возникшее при копировании, перемещении или фиксации результата.
+     * Classifies an {@link IOException} thrown during transfer, move, or commit.
      */
     public static FileError classifyTransferError(
             Path source,
@@ -213,7 +204,7 @@ public final class IoErrorClassifier {
                 dstMod = Files.getLastModifiedTime(target).toInstant();
             }
         } catch (IOException ignored) {
-            // EN: Best-effort metadata collection. / RU: Сбор метаданных в режиме best-effort.
+            // Best-effort metadata collection.
         }
         return new TargetAlreadyExistsError(
                 source, target, sourceSize, targetSize, srcMod, dstMod,

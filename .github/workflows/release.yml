@@ -31,7 +31,7 @@ jobs:
       - name: Verify tag matches pom.xml version
         run: |
           TAG_VERSION="${GITHUB_REF_NAME#v}"
-          POM_VERSION="$(mvn -q -DforceStdout help:evaluate -Dexpression=project.version)"
+          POM_VERSION="$(mvn -B -ntp -q -DforceStdout help:evaluate -Dexpression=project.version)"
           if [ "$TAG_VERSION" != "$POM_VERSION" ]; then
             echo "Error: Git tag version ($TAG_VERSION) does not match pom.xml version ($POM_VERSION)"
             exit 1
@@ -42,4 +42,5 @@ jobs:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: mvn -B -ntp -Prelease clean deploy

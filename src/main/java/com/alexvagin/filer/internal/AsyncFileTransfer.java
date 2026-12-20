@@ -13,13 +13,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * EN: Non-blocking file copy and byte-by-byte file comparison engine built on NIO.2 {@link AsynchronousFileChannel}
+ * Non-blocking file copy and byte-by-byte file comparison engine built on NIO.2 {@link AsynchronousFileChannel}
  * and reusable direct {@link ByteBuffer}s. Handles partial writes, cancellation, and trampoline depth protection
  * so large multi-gigabyte files never cause stack overflows.
- * <p>
- * RU: Неблокирующий движок копирования и побайтового сравнения файлов на базе NIO.2 {@link AsynchronousFileChannel}
- * и переиспользуемых прямых {@link ByteBuffer}. Корректно обрабатывает частичную запись, отмену и защищён
- * от переполнения стека на многогигабайтных файлах.
  */
 public final class AsyncFileTransfer {
 
@@ -29,8 +25,7 @@ public final class AsyncFileTransfer {
     }
 
     /**
-     * EN: Asynchronously copies all bytes from {@code source} to an existing empty {@code destination} file.
-     * RU: Асинхронно копирует все байты из {@code source} в существующий пустой целевой файл {@code destination}.
+     * Asynchronously copies all bytes from {@code source} to an existing empty {@code destination} file.
      */
     public static CompletableFuture<Long> copyAsync(
             Path source,
@@ -70,13 +65,9 @@ public final class AsyncFileTransfer {
     }
 
     /**
-     * EN: Asynchronously compares two files byte-by-byte using {@link AsynchronousFileChannel} and SIMD
+     * Asynchronously compares two files byte-by-byte using {@link AsynchronousFileChannel} and SIMD
      * {@link ByteBuffer#mismatch(ByteBuffer)}. Returns {@code -1L} if both files are identical, or the
      * 0-based byte offset of the first differing byte.
-     * <p>
-     * RU: Асинхронно сравнивает два файла побайтово через {@link AsynchronousFileChannel} и SIMD-метод
-     * {@link ByteBuffer#mismatch(ByteBuffer)}. Возвращает {@code -1L}, если файлы идентичны, либо смещение
-     * первого отличающегося байта.
      */
     public static CompletableFuture<Long> findFirstMismatchAsync(
             Path first,
@@ -172,7 +163,7 @@ public final class AsyncFileTransfer {
             try {
                 channel.close();
             } catch (IOException ignored) {
-                // EN: Suppress secondary close errors. / RU: Подавляем вторичные ошибки при закрытии канала.
+                // Suppress secondary close errors.
             }
         }
     }

@@ -14,15 +14,10 @@ import java.util.Queue;
 import java.util.Set;
 
 /**
- * EN: Immutable registry mapping {@link FileError} classes and categories to {@link ErrorHandler} instances.
+ * Immutable registry mapping {@link FileError} classes and categories to {@link ErrorHandler} instances.
  * Lookup proceeds from most-specific to least-specific: exact error class → direct superinterfaces/superclasses
  * (e.g. {@code TargetError}, {@code CustomFileError}) → {@code FileError.class} → default fallback ({@code failFast}).
  * If a handler returns {@link Resolution#pass()}, resolution automatically continues up the hierarchy.
- * <p>
- * RU: Неизменяемый реестр соответствий классов и категорий {@link FileError} с обработчиками {@link ErrorHandler}.
- * Поиск идёт от более конкретного к общему: точный класс → родительские категории ({@code TargetError},
- * {@code CustomFileError}) → {@code FileError.class} → дефолтный fallback ({@code failFast}).
- * Если обработчик вернул {@link Resolution#pass()}, поиск автоматически продолжается выше по иерархии.
  */
 public final class ErrorHandlerRegistry {
 
@@ -46,8 +41,7 @@ public final class ErrorHandlerRegistry {
     }
 
     /**
-     * EN: Invokes the most specific matching handler (falling through on {@link Resolution#pass()}).
-     * RU: Вызывает наиболее специфичный подходящий обработчик (с проваливанием при {@link Resolution#pass()}).
+     * Invokes the most specific matching handler (falling through on {@link Resolution#pass()}).
      */
     @SuppressWarnings("unchecked")
     public Resolution resolve(FileError error, ErrorContext context) throws Exception {
@@ -66,8 +60,7 @@ public final class ErrorHandlerRegistry {
     }
 
     /**
-     * EN: Computes breadth-first type hierarchy order (exact class → parent classes & interfaces → {@link FileError}).
-     * RU: Вычисляет порядок обхода иерархии типов в ширину (точный класс → родители и интерфейсы → {@link FileError}).
+     * Computes breadth-first type hierarchy order (exact class → parent classes & interfaces → {@link FileError}).
      */
     private static List<Class<?>> hierarchyOrder(Class<?> start) {
         List<Class<?>> result = new ArrayList<>();

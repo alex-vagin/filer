@@ -2,8 +2,6 @@
 
 Non-blocking Java 21 library for reliable single-file copying, moving, content validation, and extensible error handling with built-in backpressure.
 
-> **Language:** [English](#overview) | [Русский](#обзор-ru)
-
 ---
 
 ## Overview
@@ -18,7 +16,7 @@ Non-blocking Java 21 library for reliable single-file copying, moving, content v
 - **Auto block-aligned I/O buffer** — `BufferSizePolicy.auto()` aligns direct `ByteBuffer` sizes to both source and destination filesystem block sizes (`FileStore.getBlockSize()`), scaling with file size for high throughput without wasting memory.
 - **Typed error hierarchy & custom/prebuilt handlers** — every error condition is a typed `FileError` (with `CustomFileError` for user-defined errors). Register custom handlers per error class or category, or compose prebuilt `Handlers`.
 - **Safe atomic commit** — cross-filesystem moves and copies write to a temporary `.filer-<id>.tmp` file, optionally verify byte-for-byte, preserve attributes, rename atomically, and only then remove the source.
-- **Single-file focus** — `Filer` operates on a single file per call; directory traversal is left to the caller (see integration tests for examples).
+- **Single-file focus** — `Filer` operates on a single file per call; directory traversal is left to the caller (see [FilerConcurrencyAndBackpressureTest.java](src/test/java/com/alexvagin/filer/FilerConcurrencyAndBackpressureTest.java) for an example).
 
 ---
 
@@ -88,13 +86,13 @@ try (Filer filer = Filer.builder()
 
 ## Processing Pipeline
 
-![Filer Pipeline Flowchart](.github/assets/flow-pipeline-en.svg)
+![Filer Pipeline Flowchart](.github/assets/flow-pipeline.svg)
 
 ---
 
 ## Error Handling Model
 
-![Error Handling Flowchart](.github/assets/flow-error-handling-en.svg)
+![Error Handling Flowchart](.github/assets/flow-error-handling.svg)
 
 ### Error Classes & Prebuilt Handlers
 
@@ -138,66 +136,3 @@ try (Filer filer = Filer.builder()
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE).
-
-<!-- RU:START -->
----
-
-## Обзор (RU)
-
-`Filer` — неблокирующая Java 21 библиотека для надёжного копирования и перемещения одного файла с валидацией содержимого, расширяемой обработкой ошибок и встроенным механизмом backpressure.
-
-### Ключевые возможности
-
-- **Чистая Java 21 без лишних зависимостей** — без Lombok и Apache Commons; используются стандартные `java.nio.file`, `AsynchronousFileChannel` и Virtual Threads.
-- **Неблокирующий реактивный подход** — `copy(...)` и `move(...)` немедленно возвращают `CompletableFuture<OperationResult>`, не блокируя поток вызывающей стороны.
-- **Встроенный backpressure** — лимит одновременных операций (`maxConcurrency = 5` по умолчанию), ограниченная очередь ожидания (`maxPendingOperations = 1024`) и настраиваемая `BackpressureStrategy` (`BLOCK_CALLER` по умолчанию, а также `REJECT` и `UNBOUNDED`).
-- **Автоподбор размера I/O буфера (`AUTO`)** — `BufferSizePolicy.auto()` выравнивает `DirectByteBuffer` по размерам блоков ФС источника и назначения (`FileStore.getBlockSize()`) и масштабирует окно под размер файла.
-- **Типизированная иерархия ошибок + prebuilt и кастомные обработчики** — каждый класс ошибки представлен типом `FileError` (плюс `CustomFileError` для пользовательских ошибок).
-- **Безопасная атомарная фиксация** — копирование и перенос между разными ФС идут через `.filer-<id>.tmp` с опциональной побайтовой проверкой, переносом атрибутов и атомарным переименованием; исходник при `MOVE` удаляется только после успешной фиксации результата.
-- **Фокус на одном файле** — `Filer` работает с одним файлом за вызов; обход каталогов остаётся на вызывающей стороне (примеры есть в тестах).
-
-### Пайплайн обработки файла
-
-![Блок-схема пайплайна Filer](.github/assets/flow-pipeline-ru.svg)
-
-### Модель обработки ошибок
-
-![Схема обработки ошибок Filer](.github/assets/flow-error-handling-ru.svg)
-
-### Классы ошибок и встроенные обработчики (`Handlers.*`)
-
-| Категория | Класс ошибки | Когда возникает | Встроенные обработчики |
-| :--- | :--- | :--- | :--- |
-| **Аргументы** | `NullArgumentError` | `source == null` или `destination == null` | `failFast`, `logAndSkip` |
-| | `SameFileError` | `source` и `target` — один и тот же файл (кроме смены регистра имени) | `skip`, `failFast` |
-| | `BackpressureRejectedError` | Очередь ожидания переполнена при `BackpressureStrategy.REJECT` | `failFast`, `logAndSkip` |
-| **Источник** | `SourceNotFoundError` | Исходный файл не существует | `logAndSkip`, `failFast` |
-| | `SourceNotRegularFileError` | `source` — каталог или спецфайл | `logAndSkip`, `failFast` |
-| | `SymlinkError` / `BrokenSymlinkError` | Симлинк (при `SymlinkPolicy.ERROR`) или битый симлинк | `logAndSkip`, `deleteSource`, `failFast` |
-| | `SourceAccessDeniedError` | Нет прав ОС на чтение/удаление `source` | `logAndSkip`, `failFast` |
-| | `SourceLockedError` | `source` заблокирован другим процессом (sharing violation) | `retryWithExponentialBackoff`, `logAndSkip`, `failFast` |
-| | `SourceReadOnlyError` | `source` имеет флаг read-only при `MOVE` | `clearReadOnlyAndRetry`, `copyInsteadOfMove`, `logAndSkip`, `failFast` |
-| | `EmptySourceFileError` | Размер исходного файла `0` байт | `deleteSource`, `moveToQuarantine`, `allowProceed`, `logAndSkip`, `failFast` |
-| | `SourceTooLargeError` | Размер превышает `maxFileSize` | `logAndSkip`, `moveToQuarantine`, `failFast` |
-| | `SourceDeleteError` | Ошибка удаления файла, совпавшего с паттерном удаления | `clearReadOnlyAndRetry`, `retryWithExponentialBackoff`, `logAndSkip`, `failFast` |
-| **Валидация** | `UnsupportedExtensionError` | Проверка контента включена, но нет `FileChecker` для расширения | `allowProceed`, `logAndSkip`, `moveToQuarantine`, `deleteSource`, `failFast` |
-| | `CorruptedFileError` | `FileChecker` признал файл повреждённым | `moveToQuarantine`, `deleteSource`, `logAndSkip`, `failFast` |
-| | `CheckerExecutionError` | Технический сбой при работе чекера (напр., нет `ffmpeg`) | `retryWithExponentialBackoff`, `logAndSkip`, `failFast` |
-| **Назначение** | `PathTooLongError` | Путь или имя файла превышает лимит ОС/ФС | `truncateFileNameAndRedirect`, `redirectTo`, `logAndSkip`, `failFast` |
-| | `InvalidTargetNameError` | Запрещённые символы или зарезервированное имя ОС | `sanitizeFileNameAndRedirect`, `redirectTo`, `logAndSkip`, `failFast` |
-| | `TargetDirectoryMissingError` | Родительский каталог `target` не существует | `createDirectoriesAndRetry`, `logAndSkip`, `failFast` |
-| | `TargetNotWritableError` | Каталог назначения недоступен для записи | `redirectTo`, `logAndSkip`, `failFast` |
-| | `TargetIsDirectoryError` | По пути `target` уже существует каталог | `renameWithNumericSuffix`, `redirectTo`, `logAndSkip`, `failFast` |
-| | `TargetAlreadyExistsError` | Целевой файл уже существует | `overwrite`, `overwriteIfNewer`, `overwriteIfDifferentSize`, `renameWithNumericSuffix`, `renameWithTimestampSuffix`, `deleteSourceIfDuplicate`, `skip`, `failFast` |
-| | `TargetReadOnlyError` | Существующий `target` имеет флаг read-only при перезаписи | `clearTargetReadOnlyAndRetry`, `renameWithNumericSuffix`, `logAndSkip`, `failFast` |
-| | `TargetLockedError` | `target` заблокирован другим процессом | `retryWithExponentialBackoff`, `renameWithNumericSuffix`, `logAndSkip`, `failFast` |
-| | `InsufficientDiskSpaceError` | Недостаточно свободного места (+ резерв) на целевом `FileStore` | `waitAndRetry`, `redirectTo`, `logAndSkip`, `failFast` |
-| | `TargetFileSizeLimitError` | Размер превышает предел целевой ФС (напр. > 4 ГБ на FAT32) | `redirectTo`, `logAndSkip`, `failFast` |
-| **Перенос** | `FileTransferError` | Прочая ошибка I/O при копировании/переименовании | `retryWithExponentialBackoff`, `logAndSkip`, `failFast` |
-| | `SourceModifiedDuringTransferError` | `source` изменился (размер/mtime) во время копирования | `retryWithExponentialBackoff`, `logAndSkip`, `failFast` |
-| | `PostCopyVerificationError` | Побайтовая верификация после копирования выявила расхождение | `retry`, `logAndSkip`, `failFast` |
-| | `AttributePreservationError` | Нефатальная ошибка копирования дат/атрибутов файла | `ignoreAttributeError`, `failFast` |
-| | `SourceDeleteAfterMoveError` | Копия зафиксирована, но `source` не удалось удалить | `clearReadOnlyAndRetry`, `retryWithExponentialBackoff`, `rollbackTarget`, `keepCopy`, `failFast` |
-| | `HandlerExecutionError` | Сам обработчик бросил исключение или вернул недопустимое `Resolution` | `failFast`, `logAndSkip` |
-| **Кастомные** | `CustomFileError` | Пользовательские классы ошибок (напр., из кастомных `FileChecker`) | Любые кастомные или универсальные `Handlers.*` |
-<!-- RU:END -->

@@ -8,9 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * EN: Immutable registry mapping normalized file extensions to {@link FileChecker} instances.
- * <p>
- * RU: Неизменяемый реестр, сопоставляющий нормализованные расширения файлов с экземплярами {@link FileChecker}.
+ * Immutable registry mapping normalized file extensions to {@link FileChecker} instances.
  */
 public final class FileCheckerRegistry {
 
@@ -21,16 +19,14 @@ public final class FileCheckerRegistry {
     }
 
     /**
-     * EN: Returns an empty registry with no registered checkers.
-     * RU: Возвращает пустой реестр без зарегистрированных чекеров.
+     * Returns an empty registry with no registered checkers.
      */
     public static FileCheckerRegistry empty() {
         return new FileCheckerRegistry(Map.of());
     }
 
     /**
-     * EN: Returns a default registry containing {@link ZipFileChecker} and {@link ImageFileChecker}.
-     * RU: Возвращает дефолтный реестр с {@link ZipFileChecker} и {@link ImageFileChecker}.
+     * Returns a default registry containing {@link ZipFileChecker} and {@link ImageFileChecker}.
      */
     public static FileCheckerRegistry defaults() {
         return builder()
@@ -44,8 +40,7 @@ public final class FileCheckerRegistry {
     }
 
     /**
-     * EN: Finds a checker registered for the given file's extension.
-     * RU: Ищет чекер, зарегистрированный для расширения указанного файла.
+     * Finds a checker registered for the given file's extension.
      */
     public Optional<FileChecker> findFor(Path path) {
         String ext = FileChecker.getFileExtension(path);
@@ -56,8 +51,7 @@ public final class FileCheckerRegistry {
     }
 
     /**
-     * EN: Returns an unmodifiable view of extension-to-checker mappings.
-     * RU: Возвращает неизменяемую карту соответствий «расширение → чекер».
+     * Returns an unmodifiable view of extension-to-checker mappings.
      */
     public Map<String, FileChecker> asMap() {
         return checkersByExtension;
@@ -71,8 +65,7 @@ public final class FileCheckerRegistry {
         private final Map<String, FileChecker> map = new LinkedHashMap<>();
 
         /**
-         * EN: Registers a checker for all of its {@link FileChecker#supportedExtensions()}.
-         * RU: Регистрирует чекер для всех его поддерживаемых расширений.
+         * Registers a checker for all of its {@link FileChecker#supportedExtensions()}.
          */
         public Builder register(FileChecker checker) {
             Objects.requireNonNull(checker, "checker must not be null");
@@ -83,8 +76,7 @@ public final class FileCheckerRegistry {
         }
 
         /**
-         * EN: Registers a checker explicitly for one specific extension.
-         * RU: Явно регистрирует чекер для одного конкретного расширения.
+         * Registers a checker explicitly for one specific extension.
          */
         public Builder register(String extension, FileChecker checker) {
             Objects.requireNonNull(extension, "extension must not be null");

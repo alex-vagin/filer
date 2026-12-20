@@ -44,11 +44,8 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * EN: Comprehensive tests covering typed {@link FileError} classes, prebuilt {@link Handlers},
+ * Comprehensive tests covering typed {@link FileError} classes, prebuilt {@link Handlers},
  * custom handlers, category fallback, {@link CustomFileError}, and {@link HandlerExecutionError} isolation.
- * <p>
- * RU: Комплексные тесты типизированных классов {@link FileError}, готовых {@link Handlers},
- * кастомных обработчиков, fallback по категориям, {@link CustomFileError} и защиты от падений обработчика.
  */
 class FilerErrorHandlingTest {
 

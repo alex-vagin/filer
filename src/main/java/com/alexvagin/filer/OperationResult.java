@@ -9,11 +9,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * EN: Immutable outcome of a single-file {@link Filer#copy} or {@link Filer#move} operation,
+ * Immutable outcome of a single-file {@link Filer#copy} or {@link Filer#move} operation,
  * including status, resolved source/target paths, full history of handled errors, duration, and failure details.
- * <p>
- * RU: Неизменяемый результат операции {@link Filer#copy} или {@link Filer#move} над одним файлом:
- * статус, итоговые пути источника и назначения, история всех ошибок и решений, длительность и причина сбоя.
  */
 public record OperationResult(
         OperationStatus status,

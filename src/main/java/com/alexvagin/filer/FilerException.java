@@ -3,11 +3,8 @@ package com.alexvagin.filer;
 import com.alexvagin.filer.error.FileError;
 
 /**
- * EN: Unchecked exception thrown when {@code failExceptionally(true)} is enabled and an operation fails,
+ * Unchecked exception thrown when {@code failExceptionally(true)} is enabled and an operation fails,
  * or on invalid {@link Filer} configuration/lifecycle usage.
- * <p>
- * RU: Непроверяемое исключение, выбрасываемое при сбое операции с включённым {@code failExceptionally(true)},
- * либо при некорректной конфигурации/жизненном цикле {@link Filer}.
  */
 public class FilerException extends RuntimeException {
 

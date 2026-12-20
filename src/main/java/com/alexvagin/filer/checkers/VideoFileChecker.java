@@ -12,11 +12,8 @@ import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 /**
- * EN: Validates video files by invoking {@code ffmpeg} to decode streams into the null muxer.
+ * Validates video files by invoking {@code ffmpeg} to decode streams into the null muxer.
  * Redirects process output safely to prevent OS pipe deadlocks and supports execution timeouts.
- * <p>
- * RU: Проверяет видеофайлы запуском {@code ffmpeg} с декодированием в null-муксер.
- * Безопасно перенаправляет вывод процесса во избежание deadlock по буферам ОС и поддерживает таймаут.
  */
 public class VideoFileChecker extends FileChecker {
 
@@ -61,8 +58,7 @@ public class VideoFileChecker extends FileChecker {
         }
         ProcessBuilder pb = new ProcessBuilder(
                 ffmpegPath, "-v", "error", "-i", path.toString(), "-f", "null", "-");
-        // EN: Discard stdout/stderr pipes to prevent deadlock on verbose ffmpeg output.
-        // RU: Перенаправляем stdout/stderr в DISCARD, чтобы избежать deadlock при большом выводе ffmpeg.
+        // Discard stdout/stderr pipes to prevent deadlock on verbose ffmpeg output.
         pb.redirectOutput(ProcessBuilder.Redirect.DISCARD);
         pb.redirectError(ProcessBuilder.Redirect.DISCARD);
 
@@ -94,8 +90,7 @@ public class VideoFileChecker extends FileChecker {
     }
 
     /**
-     * EN: Fluent builder for {@link VideoFileChecker}.
-     * RU: Fluent-строитель для {@link VideoFileChecker}.
+     * Fluent builder for {@link VideoFileChecker}.
      */
     public static final class Builder {
         private String ffmpegPath = "ffmpeg";

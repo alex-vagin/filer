@@ -15,19 +15,15 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * EN: Base class for file content integrity checkers.
+ * Base class for file content integrity checkers.
  * Implements {@link Predicate} for simple boolean checks and exposes {@link #check(Path)}
  * for detailed diagnostics used by {@code Filer}.
- * <p>
- * RU: Базовый класс для чекеров целостности содержимого файлов.
- * Реализует {@link Predicate} для простых булевых проверок и предоставляет {@link #check(Path)}
- * для детальной диагностики внутри {@code Filer}.
  */
 public abstract class FileChecker implements Predicate<Path> {
 
     private static final Logger LOG = LoggerFactory.getLogger(FileChecker.class);
 
-    /** EN: Default maximum file size accepted by a checker (1 GiB). / RU: Дефолтный лимит размера файла для чекера (1 GiB). */
+    /** Default maximum file size accepted by a checker (1 GiB). */
     public static final long DEFAULT_MAX_BYTES = 1024L * 1024 * 1024;
 
     private final Set<String> extensions;
@@ -49,32 +45,28 @@ public abstract class FileChecker implements Predicate<Path> {
     }
 
     /**
-     * EN: Human-readable checker name reported in {@link CheckResult} and errors.
-     * RU: Читаемое имя чекера, передаваемое в {@link CheckResult} и объекты ошибок.
+     * Human-readable checker name reported in {@link CheckResult} and errors.
      */
     public String name() {
         return getClass().getSimpleName();
     }
 
     /**
-     * EN: Returns normalized lowercase file extensions supported by this checker (without leading dot).
-     * RU: Возвращает нормализованные расширения файлов в нижнем регистре (без ведущей точки).
+     * Returns normalized lowercase file extensions supported by this checker (without leading dot).
      */
     public Set<String> supportedExtensions() {
         return extensions;
     }
 
     /**
-     * EN: Returns maximum file size in bytes accepted by this checker.
-     * RU: Возвращает максимальный размер файла в байтах, принимаемый чекером.
+     * Returns maximum file size in bytes accepted by this checker.
      */
     public long maxBytes() {
         return maxBytes;
     }
 
     /**
-     * EN: Performs full content integrity validation and returns a structured {@link CheckResult}.
-     * RU: Выполняет полную проверку целостности содержимого и возвращает {@link CheckResult}.
+     * Performs full content integrity validation and returns a structured {@link CheckResult}.
      */
     public abstract CheckResult check(Path path);
 
@@ -84,8 +76,7 @@ public abstract class FileChecker implements Predicate<Path> {
     }
 
     /**
-     * EN: Checks whether the file's extension matches one of this checker's supported extensions.
-     * RU: Проверяет, входит ли расширение файла в список поддерживаемых чекером.
+     * Checks whether the file's extension matches one of this checker's supported extensions.
      */
     public boolean isSupportedExtension(final Path path) {
         if (path == null) {
@@ -96,11 +87,8 @@ public abstract class FileChecker implements Predicate<Path> {
     }
 
     /**
-     * EN: Runs basic path pre-checks (null, existence, regular file, size bounds, extension).
+     * Runs basic path pre-checks (null, existence, regular file, size bounds, extension).
      * Returns {@code null} if all pre-checks pass, or a non-valid {@link CheckResult} otherwise.
-     * <p>
-     * RU: Выполняет базовые предпроверки пути (null, существование, обычный файл, размер, расширение).
-     * Возвращает {@code null}, если всё в порядке, иначе невалидный {@link CheckResult}.
      */
     protected CheckResult validateBasicPath(final Path path) {
         if (path == null) {
@@ -139,8 +127,7 @@ public abstract class FileChecker implements Predicate<Path> {
     }
 
     /**
-     * EN: Extracts the lowercase file extension without leading dot, or empty string if absent.
-     * RU: Извлекает расширение файла в нижнем регистре без точки либо пустую строку, если расширения нет.
+     * Extracts the lowercase file extension without leading dot, or empty string if absent.
      */
     public static String getFileExtension(final Path path) {
         if (path == null || path.getFileName() == null) {
@@ -155,8 +142,7 @@ public abstract class FileChecker implements Predicate<Path> {
     }
 
     /**
-     * EN: Normalizes an extension string by stripping any leading dot and converting to lowercase.
-     * RU: Нормализует расширение: убирает ведущую точку и приводит к нижнему регистру.
+     * Normalizes an extension string by stripping any leading dot and converting to lowercase.
      */
     public static String normalizeExtension(final String extension) {
         String trimmed = extension.trim();

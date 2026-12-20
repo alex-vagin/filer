@@ -28,15 +28,10 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * EN: Collection of prebuilt, composable {@link ErrorHandler} implementations for all common error classes.
+ * Collection of prebuilt, composable {@link ErrorHandler} implementations for all common error classes.
  * Handlers that only apply conditionally (such as {@link #deleteSourceIfDuplicate()}, {@link #overwriteIfNewer()},
  * or {@link #retry(int, Duration)}) return {@link Resolution#pass()} when their condition is not met,
  * enabling clean chaining via {@link ErrorHandler#orElse(ErrorHandler)}.
- * <p>
- * RU: Набор готовых (prebuilt) и комбинируемых обработчиков {@link ErrorHandler} для типовых классов ошибок.
- * Условные обработчики ({@link #deleteSourceIfDuplicate()}, {@link #overwriteIfNewer()}, {@link #retry(int, Duration)})
- * возвращают {@link Resolution#pass()}, если условие не выполнено, что позволяет удобно связывать их через
- * {@link ErrorHandler#orElse(ErrorHandler)}.
  */
 public final class Handlers {
 
@@ -53,14 +48,14 @@ public final class Handlers {
     private Handlers() {
     }
 
-    // ==================== Universal / Универсальные ====================
+    // ==================== Universal ====================
 
-    /** EN: Fails the operation immediately with the error's underlying cause. / RU: Немедленно завершает операцию с ошибкой. */
+    /** Fails the operation immediately with the error's underlying cause. */
     public static ErrorHandler<FileError> failFast() {
         return (error, ctx) -> Resolution.fail(error.cause());
     }
 
-    /** EN: Logs the error at ERROR level and fails the operation. / RU: Логирует ошибку на уровне ERROR и завершает операцию с ошибкой. */
+    /** Logs the error at ERROR level and fails the operation. */
     public static ErrorHandler<FileError> logAndFail() {
         return (error, ctx) -> {
             LOG.error("[{}] {} (source={}, target={}, attempt={})",
@@ -70,12 +65,12 @@ public final class Handlers {
         };
     }
 
-    /** EN: Silently skips the file. / RU: Пропускает файл без логирования. */
+    /** Silently skips the file. */
     public static ErrorHandler<FileError> skip() {
         return (error, ctx) -> Resolution.skip();
     }
 
-    /** EN: Logs the error at WARN level and skips the file. / RU: Логирует предупреждение и пропускает файл. */
+    /** Logs the error at WARN level and skips the file. */
     public static ErrorHandler<FileError> logAndSkip() {
         return (error, ctx) -> {
             LOG.warn("[{}] {} — skipping file (source={}, target={})",
@@ -84,19 +79,18 @@ public final class Handlers {
         };
     }
 
-    /** EN: Proceeds past a non-fatal check/warning (e.g. empty file, unknown extension). / RU: Игнорирует нефатальную проверку и продолжает обработку. */
+    /** Proceeds past a non-fatal check/warning (e.g. empty file, unknown extension). */
     public static ErrorHandler<FileError> allowProceed() {
         return (error, ctx) -> Resolution.proceed();
     }
 
-    /** EN: Deletes the source file and finishes with {@code DELETED}. / RU: Удаляет исходный файл и завершает со статусом {@code DELETED}. */
+    /** Deletes the source file and finishes with {@code DELETED}. */
     public static ErrorHandler<FileError> deleteSource() {
         return (error, ctx) -> Resolution.deleteSource();
     }
 
     /**
-     * EN: Retries up to {@code maxAttempts} times with a fixed delay; passes to fallback once exhausted.
-     * RU: Повторяет шаг до {@code maxAttempts} раз с фиксированной паузой; по исчерпании передаёт управление дальше.
+     * Retries up to {@code maxAttempts} times with a fixed delay; passes to fallback once exhausted.
      */
     public static ErrorHandler<FileError> retry(int maxAttempts, Duration delay) {
         if (maxAttempts < 1) {
@@ -112,16 +106,14 @@ public final class Handlers {
     }
 
     /**
-     * EN: Alias for {@link #retry(int, Duration)} suitable for {@code InsufficientDiskSpaceError} or lock waits.
-     * RU: Псевдоним {@link #retry(int, Duration)} для ожидания освобождения места на диске или снятия блокировки.
+     * Alias for {@link #retry(int, Duration)} suitable for {@code InsufficientDiskSpaceError} or lock waits.
      */
     public static ErrorHandler<FileError> waitAndRetry(int maxAttempts, Duration waitTime) {
         return retry(maxAttempts, waitTime);
     }
 
     /**
-     * EN: Retries with exponential backoff ({@code initialDelay * multiplier^(attempt - 1)}); passes once exhausted.
-     * RU: Повторяет с экспоненциальной паузой ({@code initialDelay * multiplier^(attempt - 1)}); затем передаёт управление дальше.
+     * Retries with exponential backoff ({@code initialDelay * multiplier^(attempt - 1)}); passes once exhausted.
      */
     public static ErrorHandler<FileError> retryWithExponentialBackoff(
             int maxAttempts, Duration initialDelay, double multiplier) {
@@ -141,11 +133,10 @@ public final class Handlers {
         };
     }
 
-    // ==================== Source / Исходный файл ====================
+    // ==================== Source ====================
 
     /**
-     * EN: Clears the read-only attribute on {@code source} (Windows DOS and POSIX owner-write) and retries the step.
-     * RU: Снимает атрибут read-only с {@code source} (Windows DOS и POSIX owner-write) и повторяет шаг.
+     * Clears the read-only attribute on {@code source} (Windows DOS and POSIX owner-write) and retries the step.
      */
     public static ErrorHandler<FileError> clearReadOnlyAndRetry() {
         return (error, ctx) -> {
@@ -159,16 +150,14 @@ public final class Handlers {
     }
 
     /**
-     * EN: Switches a {@code MOVE} operation into {@code COPY} when the source is read-only.
-     * RU: Переключает операцию {@code MOVE} в режим {@code COPY}, если исходный файл read-only.
+     * Switches a {@code MOVE} operation into {@code COPY} when the source is read-only.
      */
     public static ErrorHandler<SourceReadOnlyError> copyInsteadOfMove() {
         return (error, ctx) -> Resolution.degradeToCopy();
     }
 
     /**
-     * EN: Moves the source file into {@code quarantineDir} (preserving filename) and finishes as {@code QUARANTINED}.
-     * RU: Переносит исходный файл в каталог карантина {@code quarantineDir} и завершает со статусом {@code QUARANTINED}.
+     * Moves the source file into {@code quarantineDir} (preserving filename) and finishes as {@code QUARANTINED}.
      */
     public static ErrorHandler<FileError> moveToQuarantine(Path quarantineDir) {
         Objects.requireNonNull(quarantineDir, "quarantineDir must not be null");
@@ -181,11 +170,10 @@ public final class Handlers {
         };
     }
 
-    // ==================== Target / Целевой файл и каталог ====================
+    // ==================== Target ====================
 
     /**
-     * EN: Creates missing target parent directories via {@link Files#createDirectories} and retries Stage 4.
-     * RU: Создаёт отсутствующие родительские каталоги через {@link Files#createDirectories} и повторяет этап 4.
+     * Creates missing target parent directories via {@link Files#createDirectories} and retries Stage 4.
      */
     public static ErrorHandler<TargetDirectoryMissingError> createDirectoriesAndRetry() {
         return (error, ctx) -> {
@@ -197,14 +185,13 @@ public final class Handlers {
         };
     }
 
-    /** EN: Always overwrites an existing target file. / RU: Всегда перезаписывает существующий целевой файл. */
+    /** Always overwrites an existing target file. */
     public static ErrorHandler<TargetAlreadyExistsError> overwrite() {
         return (error, ctx) -> Resolution.overwrite();
     }
 
     /**
-     * EN: Overwrites the existing target only if {@code source} has a newer {@code lastModifiedTime}; otherwise passes.
-     * RU: Перезаписывает цель только если {@code source} новее по {@code lastModifiedTime}; иначе передаёт дальше.
+     * Overwrites the existing target only if {@code source} has a newer {@code lastModifiedTime}; otherwise passes.
      */
     public static ErrorHandler<TargetAlreadyExistsError> overwriteIfNewer() {
         return (error, ctx) -> {
@@ -218,8 +205,7 @@ public final class Handlers {
     }
 
     /**
-     * EN: Overwrites the existing target only if sizes differ; otherwise passes.
-     * RU: Перезаписывает цель только если размеры файлов различаются; иначе передаёт дальше.
+     * Overwrites the existing target only if sizes differ; otherwise passes.
      */
     public static ErrorHandler<TargetAlreadyExistsError> overwriteIfDifferentSize() {
         return (error, ctx) -> error.sourceSize() != error.targetSize()
@@ -228,11 +214,8 @@ public final class Handlers {
     }
 
     /**
-     * EN: Performs fast size check followed by byte-by-byte comparison; if {@code source} and {@code target}
+     * Performs fast size check followed by byte-by-byte comparison; if {@code source} and {@code target}
      * are identical, returns {@link Resolution#deleteSource()}, otherwise {@link Resolution#pass()}.
-     * <p>
-     * RU: Выполняет проверку размера и побайтовое сравнение; если {@code source} и {@code target} полностью
-     * идентичны, возвращает {@link Resolution#deleteSource()}, иначе {@link Resolution#pass()}.
      */
     public static ErrorHandler<TargetAlreadyExistsError> deleteSourceIfDuplicate() {
         return (error, ctx) -> {
@@ -247,8 +230,7 @@ public final class Handlers {
     }
 
     /**
-     * EN: Redirects target to a unique sibling filename with a numeric suffix (e.g. {@code photo (1).jpg}).
-     * RU: Перенаправляет цель на уникальное имя с числовым суффиксом (например, {@code photo (1).jpg}).
+     * Redirects target to a unique sibling filename with a numeric suffix (e.g. {@code photo (1).jpg}).
      */
     public static ErrorHandler<FileError> renameWithNumericSuffix() {
         return (error, ctx) -> {
@@ -270,8 +252,7 @@ public final class Handlers {
     }
 
     /**
-     * EN: Redirects target to a sibling filename with a UTC timestamp suffix (e.g. {@code photo_20261219_210000_123.jpg}).
-     * RU: Перенаправляет цель на имя с UTC-меткой времени (например, {@code photo_20261219_210000_123.jpg}).
+     * Redirects target to a sibling filename with a UTC timestamp suffix (e.g. {@code photo_20261219_210000_123.jpg}).
      */
     public static ErrorHandler<FileError> renameWithTimestampSuffix() {
         return (error, ctx) -> {
@@ -295,8 +276,7 @@ public final class Handlers {
     }
 
     /**
-     * EN: Clears read-only flag on the existing {@code target} file and retries overwriting.
-     * RU: Снимает атрибут read-only с существующего {@code target} и повторяет перезапись.
+     * Clears read-only flag on the existing {@code target} file and retries overwriting.
      */
     public static ErrorHandler<TargetReadOnlyError> clearTargetReadOnlyAndRetry() {
         return (error, ctx) -> {
@@ -309,8 +289,7 @@ public final class Handlers {
     }
 
     /**
-     * EN: Redirects the file into {@code fallbackDir} keeping its filename (useful for disk full or non-writable target).
-     * RU: Перенаправляет файл в резервный каталог {@code fallbackDir} с тем же именем (удобно при нехватке места).
+     * Redirects the file into {@code fallbackDir} keeping its filename (useful for disk full or non-writable target).
      */
     public static ErrorHandler<FileError> redirectTo(Path fallbackDir) {
         Objects.requireNonNull(fallbackDir, "fallbackDir must not be null");
@@ -333,11 +312,8 @@ public final class Handlers {
     }
 
     /**
-     * EN: Replaces illegal OS filename characters, strips trailing spaces/dots, avoids Windows reserved names,
+     * Replaces illegal OS filename characters, strips trailing spaces/dots, avoids Windows reserved names,
      * and redirects to the sanitized path.
-     * <p>
-     * RU: Заменяет запрещённые символы ОС, убирает хвостовые пробелы/точки, избегает зарезервированных имён Windows
-     * и перенаправляет на очищенное имя.
      */
     public static ErrorHandler<InvalidTargetNameError> sanitizeFileNameAndRedirect() {
         return (error, ctx) -> {
@@ -359,11 +335,8 @@ public final class Handlers {
     }
 
     /**
-     * EN: Truncates the target filename stem to fit within {@code maxNameBytes} UTF-8 bytes while preserving
+     * Truncates the target filename stem to fit within {@code maxNameBytes} UTF-8 bytes while preserving
      * the file extension, then redirects to the shortened path.
-     * <p>
-     * RU: Укорачивает основу имени файла до {@code maxNameBytes} байт в UTF-8 с сохранением расширения
-     * и перенаправляет на сокращённый путь.
      */
     public static ErrorHandler<PathTooLongError> truncateFileNameAndRedirect(int maxNameBytes) {
         if (maxNameBytes < 16) {
@@ -385,19 +358,17 @@ public final class Handlers {
         };
     }
 
-    // ==================== Transfer / Перенос ====================
+    // ==================== Transfer ====================
 
     /**
-     * EN: Deletes the newly committed target if removing the original source failed during {@code MOVE}.
-     * RU: Откатывает (удаляет) созданный целевой файл, если при {@code MOVE} не удалось удалить исходник.
+     * Deletes the newly committed target if removing the original source failed during {@code MOVE}.
      */
     public static ErrorHandler<SourceDeleteAfterMoveError> rollbackTarget() {
         return (error, ctx) -> Resolution.rollbackTarget();
     }
 
     /**
-     * EN: Keeps both the newly committed target copy and the undeleted source, finishing as {@code COPIED_SOURCE_RETAINED}.
-     * RU: Оставляет созданную копию и исходник с предупреждением ({@code COPIED_SOURCE_RETAINED}).
+     * Keeps both the newly committed target copy and the undeleted source, finishing as {@code COPIED_SOURCE_RETAINED}.
      */
     public static ErrorHandler<SourceDeleteAfterMoveError> keepCopy() {
         return (error, ctx) -> {
@@ -408,8 +379,7 @@ public final class Handlers {
     }
 
     /**
-     * EN: Logs a warning and proceeds when preserving timestamps/OS attributes fails after copying bytes.
-     * RU: Логирует предупреждение и продолжает работу, если не удалось скопировать атрибуты/даты файла.
+     * Logs a warning and proceeds when preserving timestamps/OS attributes fails after copying bytes.
      */
     public static ErrorHandler<AttributePreservationError> ignoreAttributeError() {
         return (error, ctx) -> {
@@ -419,11 +389,10 @@ public final class Handlers {
         };
     }
 
-    // ==================== Helpers / Вспомогательные методы ====================
+    // ==================== Helpers ====================
 
     /**
-     * EN: Cross-platform helper to clear read-only flags on Windows (DOS attribute) and POSIX (owner write bit).
-     * RU: Кроссплатформенное снятие флага read-only на Windows (DOS-атрибут) и POSIX (право записи владельца).
+     * Cross-platform helper to clear read-only flags on Windows (DOS attribute) and POSIX (owner write bit).
      */
     public static void clearReadOnlyAttribute(Path path) throws IOException {
         boolean cleared = false;
@@ -431,7 +400,7 @@ public final class Handlers {
             Files.setAttribute(path, "dos:readonly", Boolean.FALSE);
             cleared = true;
         } catch (UnsupportedOperationException ignored) {
-            // EN: Non-DOS filesystem (Linux/macOS). / RU: Не-DOS файловая система (Linux/macOS).
+            // Non-DOS filesystem (Linux/macOS).
         }
         try {
             Set<PosixFilePermission> perms = EnumSet.copyOf(Files.getPosixFilePermissions(path));
@@ -440,7 +409,7 @@ public final class Handlers {
             }
             cleared = true;
         } catch (UnsupportedOperationException ignored) {
-            // EN: Non-POSIX filesystem (Windows). / RU: Не-POSIX файловая система (Windows).
+            // Non-POSIX filesystem (Windows).
         }
         if (!cleared && !path.toFile().setWritable(true)) {
             throw new IOException("Unable to clear read-only attribute on " + path);
@@ -483,8 +452,7 @@ public final class Handlers {
         byte[] extBytes = ext.getBytes(StandardCharsets.UTF_8);
         int maxStemBytes = maxBytes - extBytes.length;
         if (maxStemBytes <= 0) {
-            // EN: Extension itself exceeds limit — truncate whole name cleanly at code-point boundary.
-            // RU: Само расширение превышает лимит — обрезаем целиком по границе Unicode code-point.
+            // Extension itself exceeds limit — truncate whole name cleanly at code-point boundary.
             return truncateUtf8String(fileName, maxBytes);
         }
         String trimmedStem = truncateUtf8String(stem, maxStemBytes);

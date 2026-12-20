@@ -3,8 +3,7 @@ package com.alexvagin.filer.error;
 import java.nio.file.Path;
 
 /**
- * EN: Raised when the parent directory of {@code target} does not exist.
- * RU: Возникает, когда родительский каталог {@code target} не существует.
+ * Raised when the parent directory of {@code target} does not exist.
  */
 public record TargetDirectoryMissingError(
         Path source,

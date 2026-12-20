@@ -17,11 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * EN: Core functional tests for {@link Filer}: defaults, copy/move, base directories, delete/skip patterns,
+ * Core functional tests for {@link Filer}: defaults, copy/move, base directories, delete/skip patterns,
  * post-copy byte verification, and failExceptionally mode.
- * <p>
- * RU: Базовые функциональные тесты {@link Filer}: дефолтная конфигурация, copy/move, базовые каталоги,
- * паттерны удаления/пропуска, побайтовая верификация и режим failExceptionally.
  */
 class FilerCoreTest {
 

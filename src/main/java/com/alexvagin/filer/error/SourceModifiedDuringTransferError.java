@@ -4,8 +4,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 
 /**
- * EN: Raised when the source file size or last-modified timestamp changed while being copied.
- * RU: Возникает, если размер или время изменения исходного файла изменились прямо во время копирования.
+ * Raised when the source file size or last-modified timestamp changed while being copied.
  */
 public record SourceModifiedDuringTransferError(
         Path source,

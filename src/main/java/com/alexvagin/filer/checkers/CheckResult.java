@@ -3,11 +3,8 @@ package com.alexvagin.filer.checkers;
 import java.util.Objects;
 
 /**
- * EN: Structured result of a {@link FileChecker} content validation run.
+ * Structured result of a {@link FileChecker} content validation run.
  * Distinguishes valid files, corrupted content, and technical checker execution errors.
- * <p>
- * RU: Структурированный результат проверки содержимого файла через {@link FileChecker}.
- * Разделяет валидные файлы, повреждённое содержимое и технические сбои самого чекера.
  */
 public record CheckResult(
         Status status,
@@ -16,15 +13,14 @@ public record CheckResult(
         Throwable cause
 ) {
     /**
-     * EN: Outcome status of content validation.
-     * RU: Статус результата проверки содержимого.
+     * Outcome status of content validation.
      */
     public enum Status {
-        /** EN: File content passed validation. / RU: Содержимое файла прошло проверку. */
+        /** File content passed validation. */
         VALID,
-        /** EN: File content is corrupted or unsupported. / RU: Содержимое файла повреждено или невалидно. */
+        /** File content is corrupted or unsupported. */
         CORRUPTED,
-        /** EN: Technical error prevented validation from completing. / RU: Технический сбой помешал выполнить проверку. */
+        /** Technical error prevented validation from completing. */
         EXECUTION_ERROR
     }
 

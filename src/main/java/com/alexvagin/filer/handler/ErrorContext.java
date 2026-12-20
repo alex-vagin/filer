@@ -9,11 +9,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * EN: Immutable execution context passed to {@link ErrorHandler#handle}, providing attempt counters,
+ * Immutable execution context passed to {@link ErrorHandler#handle}, providing attempt counters,
  * redirect budget, operation metadata, error history, and async byte-comparison helper.
- * <p>
- * RU: Неизменяемый контекст выполнения, передаваемый в {@link ErrorHandler#handle}: счётчики попыток,
- * лимит перенаправлений, метаданные операции, история ошибок и помощник побайтового сравнения файлов.
  */
 public final class ErrorContext {
 
@@ -73,7 +70,7 @@ public final class ErrorContext {
         return currentTarget;
     }
 
-    /** EN: 1-based attempt number for the current failing step. / RU: Номер текущей попытки шага (начиная с 1). */
+    /** 1-based attempt number for the current failing step. */
     public int attempt() {
         return attempt;
     }
@@ -103,8 +100,7 @@ public final class ErrorContext {
     }
 
     /**
-     * EN: Compares two files byte-by-byte using the library's block-aligned {@code AsynchronousFileChannel} comparator.
-     * RU: Сравнивает два файла побайтово через встроенный {@code AsynchronousFileChannel}-компаратор с выравниванием по блоку ФС.
+     * Compares two files byte-by-byte using the library's block-aligned {@code AsynchronousFileChannel} comparator.
      */
     public boolean areFilesIdentical(Path first, Path second) throws IOException {
         return byteComparator.areIdentical(first, second);

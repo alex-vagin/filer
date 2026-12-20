@@ -3,8 +3,7 @@ package com.alexvagin.filer.error;
 import java.nio.file.Path;
 
 /**
- * EN: Non-fatal error raised when preserving timestamps or OS file attributes fails after copying file bytes.
- * RU: Нефатальная ошибка при сбое переноса дат модификации или атрибутов ОС после копирования байтов файла.
+ * Non-fatal error raised when preserving timestamps or OS file attributes fails after copying file bytes.
  */
 public record AttributePreservationError(
         Path source,

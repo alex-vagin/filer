@@ -6,15 +6,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * EN: Strategy for selecting the I/O {@code ByteBuffer} size used by {@code AsynchronousFileChannel}.
+ * Strategy for selecting the I/O {@code ByteBuffer} size used by {@code AsynchronousFileChannel}.
  * {@link #auto()} inspects both source and destination {@link FileStore#getBlockSize()}, computes a common
  * block-aligned unit (LCM / max), and scales smoothly with file size (up to 1 MiB for large files, capped at 4 MiB)
  * to balance minimal syscall overhead against memory footprint.
- * <p>
- * RU: Стратегия выбора размера I/O буфера {@code ByteBuffer} для {@code AsynchronousFileChannel}.
- * {@link #auto()} учитывает размер блока ФС источника и назначения ({@link FileStore#getBlockSize()}),
- * выравнивает размер по общему кратному (НОК / максимум) и масштабирует окно по размеру файла
- * (до 1 МиБ для крупных файлов, потолок 4 МиБ), минимизируя системные вызовы и расход памяти.
  */
 public sealed interface BufferSizePolicy permits BufferSizePolicy.Auto, BufferSizePolicy.Fixed {
 
@@ -25,30 +20,26 @@ public sealed interface BufferSizePolicy permits BufferSizePolicy.Auto, BufferSi
     int MAX_AUTO_BUFFER_BYTES = 4 * 1024 * 1024;  // 4 MiB
 
     /**
-     * EN: Returns the default adaptive, filesystem-block-aligned buffer sizing policy.
-     * RU: Возвращает дефолтную адаптивную политику с выравниванием по размеру блока ФС.
+     * Returns the default adaptive, filesystem-block-aligned buffer sizing policy.
      */
     static BufferSizePolicy auto() {
         return Auto.INSTANCE;
     }
 
     /**
-     * EN: Returns a fixed buffer size policy in bytes.
-     * RU: Возвращает политику с фиксированным размером буфера в байтах.
+     * Returns a fixed buffer size policy in bytes.
      */
     static BufferSizePolicy fixed(int bytes) {
         return new Fixed(bytes);
     }
 
     /**
-     * EN: Computes the buffer size in bytes for transferring {@code fileSize} bytes from {@code source} to {@code targetDir}.
-     * RU: Вычисляет размер буфера в байтах для переноса {@code fileSize} байт из {@code source} в {@code targetDir}.
+     * Computes the buffer size in bytes for transferring {@code fileSize} bytes from {@code source} to {@code targetDir}.
      */
     int resolveBufferSize(Path source, Path targetDir, long fileSize);
 
     /**
-     * EN: Adaptive block-aligned buffer size policy.
-     * RU: Адаптивная политика с выравниванием по блокам ФС источника и назначения.
+     * Adaptive block-aligned buffer size policy.
      */
     record Auto() implements BufferSizePolicy {
         static final Auto INSTANCE = new Auto();
@@ -61,8 +52,7 @@ public sealed interface BufferSizePolicy permits BufferSizePolicy.Auto, BufferSi
         }
 
         /**
-         * EN: Pure calculation helper (package-accessible for deterministic unit testing).
-         * RU: Чистая функция расчёта размера буфера (удобна для детерминированных юнит-тестов).
+         * Pure calculation helper (package-accessible for deterministic unit testing).
          */
         public static int computeAutoSize(long srcBlockSize, long dstBlockSize, long fileSize) {
             long sb = normalizeBlockSize(srcBlockSize);
@@ -73,8 +63,7 @@ public sealed interface BufferSizePolicy permits BufferSizePolicy.Auto, BufferSi
             long target = fileSize > 0 ? Math.min(desiredTarget, fileSize) : align;
             target = Math.max(target, align);
 
-            // EN: Round up to an exact multiple of the alignment unit so both filesystems stay block-aligned.
-            // RU: Округляем вверх до точного кратного единице выравнивания, чтобы соблюсти выравнивание обеих ФС.
+            // Round up to an exact multiple of the alignment unit so both filesystems stay block-aligned.
             long rounded = ((target + align - 1) / align) * align;
             if (rounded > MAX_AUTO_BUFFER_BYTES) {
                 long capped = (MAX_AUTO_BUFFER_BYTES / align) * align;
@@ -93,8 +82,7 @@ public sealed interface BufferSizePolicy permits BufferSizePolicy.Auto, BufferSi
         private static long computeAlignment(long a, long b) {
             long gcd = gcd(a, b);
             long lcm = (a / gcd) * b;
-            // EN: Guard against non-power-of-two oddities creating huge LCMs; fall back to max(a, b).
-            // RU: Защита от слишком большого НОК для нестандартных размеров блоков; fallback на max(a, b).
+            // Guard against non-power-of-two oddities creating huge LCMs; fall back to max(a, b).
             if (lcm <= 0 || lcm > MAX_AUTO_BUFFER_BYTES) {
                 return Math.max(a, b);
             }
@@ -124,16 +112,14 @@ public sealed interface BufferSizePolicy permits BufferSizePolicy.Auto, BufferSi
                     }
                 }
             } catch (IOException | UnsupportedOperationException | SecurityException ignored) {
-                // EN: Some filesystems/providers do not expose block size; use safe 4 KiB fallback.
-                // RU: Некоторые ФС не отдают размер блока; используем безопасный fallback 4 КиБ.
+                // Some filesystems/providers do not expose block size; use safe 4 KiB fallback.
             }
             return FALLBACK_BLOCK_SIZE;
         }
     }
 
     /**
-     * EN: Fixed buffer size policy.
-     * RU: Политика с фиксированным размером буфера.
+     * Fixed buffer size policy.
      */
     record Fixed(int bytes) implements BufferSizePolicy {
         public Fixed {

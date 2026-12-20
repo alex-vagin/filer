@@ -73,11 +73,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 
 /**
- * EN: Executes the complete 5-stage single-file copy/move pipeline on a virtual thread while performing
+ * Executes the complete 5-stage single-file copy/move pipeline on a virtual thread while performing
  * actual data transfer and byte comparisons asynchronously via {@link AsyncFileTransfer}.
- * <p>
- * RU: Выполняет полный 5-этапный пайплайн копирования/перемещения одного файла в виртуальном потоке,
- * используя асинхронный перенос и побайтовое сравнение через {@link AsyncFileTransfer}.
  */
 public final class FileOperationPipeline {
 
@@ -112,7 +109,7 @@ public final class FileOperationPipeline {
     ) {
     }
 
-    // Resolution capability sets per stage / Наборы допустимых решений для каждого типа шага
+    // Resolution capability sets per stage
     private static final Set<Class<? extends Resolution>> TERMINAL_ONLY =
             Set.of(Resolution.Skip.class, Resolution.Fail.class);
     private static final Set<Class<? extends Resolution>> RETRY_OR_TERMINAL =
@@ -151,8 +148,7 @@ public final class FileOperationPipeline {
     }
 
     /**
-     * EN: Handles a backpressure rejection through the standard error handler registry and listener.
-     * RU: Обрабатывает отказ backpressure через стандартный реестр обработчиков и слушатель событий.
+     * Handles a backpressure rejection through the standard error handler registry and listener.
      */
     public CompletableFuture<OperationResult> handleBackpressureRejection(
             OperationType operationType,
@@ -176,8 +172,7 @@ public final class FileOperationPipeline {
     }
 
     /**
-     * EN: Runs the full single-file pipeline and returns a completed future with {@link OperationResult}.
-     * RU: Запускает полный пайплайн для одного файла и возвращает future с {@link OperationResult}.
+     * Runs the full single-file pipeline and returns a completed future with {@link OperationResult}.
      */
     public CompletableFuture<OperationResult> execute(
             OperationType initialType,
@@ -250,7 +245,7 @@ public final class FileOperationPipeline {
         if (Files.isSymbolicLink(state.source)) {
             Path linkTarget = readLinkQuietly(state.source);
             if (!Files.exists(state.source)) {
-                // EN: Broken symlink (link exists, target does not). / RU: Битый симлинк (ссылка есть, цели нет).
+                // Broken symlink (link exists, target does not).
                 for (int attempt = 1; ; attempt++) {
                     checkCancelled(state);
                     BrokenSymlinkError err = new BrokenSymlinkError(
@@ -398,8 +393,7 @@ public final class FileOperationPipeline {
         }
 
         // ==================== Stages 4 & 5: Target Validation, Transfer & Commit ====================
-        // EN: Outer loop supports target redirects (e.g. renameWithNumericSuffix, redirectTo fallbackDir).
-        // RU: Внешний цикл поддерживает перенаправление цели (renameWithNumericSuffix, redirectTo fallbackDir).
+        // Outer loop supports target redirects (e.g. renameWithNumericSuffix, redirectTo fallbackDir).
         boolean allowOverwrite = false;
 
         targetLoop:
@@ -671,8 +665,7 @@ public final class FileOperationPipeline {
                         if (!(res instanceof Resolution.Proceed)) {
                             return finishFromTerminalResolution(state, err, res);
                         }
-                        // EN: Proceed requires re-copying cleanly if we already deleted tempFile.
-                        // RU: Если Proceed — копируем с обновлённым снимком.
+                        // Proceed requires re-copying cleanly if we already deleted tempFile.
                         sourceSize = currentSize;
                         initialLastModified = currentMod;
                         continue;
@@ -957,8 +950,7 @@ public final class FileOperationPipeline {
                     "Error handler threw exception: " + handlerEx.getMessage(), handlerEx);
         }
 
-        // EN: Enforce retry/redirect caps and allowed resolution contract.
-        // RU: Контролируем лимиты повторов/перенаправлений и допустимость решения для данного типа ошибки.
+        // Enforce retry/redirect caps and allowed resolution contract.
         if (isRetry(chosen) && attempt > config.maxRetries()) {
             chosen = Resolution.fail(error.cause());
         } else if (!allowed.contains(chosen.getClass())) {

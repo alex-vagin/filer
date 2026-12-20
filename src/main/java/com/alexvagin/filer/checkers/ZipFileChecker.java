@@ -16,11 +16,8 @@ import java.util.zip.ZipException;
 import java.util.zip.ZipInputStream;
 
 /**
- * EN: Validates ZIP archive integrity by streaming all entries and verifying every entry's CRC32 checksum.
+ * Validates ZIP archive integrity by streaming all entries and verifying every entry's CRC32 checksum.
  * Rejects non-ZIP or empty-header files that contain zero valid ZIP entries.
- * <p>
- * RU: Проверяет целостность ZIP-архива потоковым чтением всех записей и сверкой CRC32 каждой записи.
- * Отклоняет не-ZIP файлы и файлы без валидных ZIP-записей.
  */
 public class ZipFileChecker extends FileChecker {
 
@@ -51,8 +48,7 @@ public class ZipFileChecker extends FileChecker {
     }
 
     /**
-     * EN: Validates a ZIP stream by reading every entry and comparing computed CRC32 with header CRC32.
-     * RU: Проверяет ZIP-поток, считывая каждую запись и сравнивая вычисленный CRC32 с заголовком.
+     * Validates a ZIP stream by reading every entry and comparing computed CRC32 with header CRC32.
      */
     public CheckResult check(final InputStream inputStream) {
         if (inputStream == null) {
@@ -82,8 +78,7 @@ public class ZipFileChecker extends FileChecker {
                 zis.closeEntry();
             }
             if (entryCount == 0) {
-                // EN: ZipInputStream returns null immediately for non-ZIP or empty archives.
-                // RU: ZipInputStream сразу возвращает null для не-ZIP файлов или пустых архивов.
+                // ZipInputStream returns null immediately for non-ZIP or empty archives.
                 return CheckResult.corrupted(name(), "Not a valid ZIP archive or archive contains no entries");
             }
             return CheckResult.valid(name());
@@ -97,8 +92,7 @@ public class ZipFileChecker extends FileChecker {
     }
 
     /**
-     * EN: Convenience boolean check for an {@link InputStream}.
-     * RU: Удобная булева проверка для {@link InputStream}.
+     * Convenience boolean check for an {@link InputStream}.
      */
     public boolean test(final InputStream inputStream) {
         return check(inputStream).isValid();

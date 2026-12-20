@@ -1,8 +1,7 @@
 package com.alexvagin.filer.error;
 
 /**
- * EN: Category of errors related to the target path, directory, conflicts, permissions, or disk capacity.
- * RU: Категория ошибок, связанных с целевым путём, каталогом, коллизиями, правами записи или местом на диске.
+ * Category of errors related to the target path, directory, conflicts, permissions, or disk capacity.
  */
 public sealed interface TargetError extends FileError
         permits PathTooLongError, InvalidTargetNameError, TargetDirectoryMissingError,

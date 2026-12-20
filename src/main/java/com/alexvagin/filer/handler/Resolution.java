@@ -5,11 +5,8 @@ import java.time.Duration;
 import java.util.Objects;
 
 /**
- * EN: Sealed hierarchy of structured decisions returned by an {@link ErrorHandler}
+ * Sealed hierarchy of structured decisions returned by an {@link ErrorHandler}
  * instructing the {@code Filer} pipeline how to respond to a {@link com.alexvagin.filer.error.FileError}.
- * <p>
- * RU: Sealed-иерархия структурированных решений, возвращаемых {@link ErrorHandler},
- * указывающих пайплайну {@code Filer}, как отреагировать на ошибку {@link com.alexvagin.filer.error.FileError}.
  */
 public sealed interface Resolution
         permits Resolution.Pass,
@@ -26,19 +23,19 @@ public sealed interface Resolution
                 Resolution.Skip,
                 Resolution.Fail {
 
-    /** EN: Decline handling and delegate to the next chained/fallback handler. / RU: Передать обработку следующему обработчику в цепочке или fallback. */
+    /** Decline handling and delegate to the next chained/fallback handler. */
     record Pass() implements Resolution {}
 
-    /** EN: Ignore this non-fatal condition/warning and proceed to the next stage. / RU: Игнорировать нефатальную проверку/предупреждение и продолжить далее. */
+    /** Ignore this non-fatal condition/warning and proceed to the next stage. */
     record Proceed() implements Resolution {}
 
-    /** EN: Overwrite the existing target file. / RU: Перезаписать существующий целевой файл. */
+    /** Overwrite the existing target file. */
     record Overwrite() implements Resolution {}
 
-    /** EN: Immediately retry the current step (subject to {@code maxRetries}). / RU: Немедленно повторить текущий шаг (в пределах {@code maxRetries}). */
+    /** Immediately retry the current step (subject to {@code maxRetries}). */
     record Retry() implements Resolution {}
 
-    /** EN: Retry the current step after a non-blocking delay (subject to {@code maxRetries}). / RU: Повторить текущий шаг после неблокирующей задержки (в пределах {@code maxRetries}). */
+    /** Retry the current step after a non-blocking delay (subject to {@code maxRetries}). */
     record RetryAfter(Duration delay) implements Resolution {
         public RetryAfter {
             Objects.requireNonNull(delay, "delay must not be null");
@@ -48,39 +45,39 @@ public sealed interface Resolution
         }
     }
 
-    /** EN: Change target path and re-run Target validation (Stage 4), subject to {@code maxRedirects}. / RU: Сменить целевой путь и повторно пройти этап 4 (в пределах {@code maxRedirects}). */
+    /** Change target path and re-run Target validation (Stage 4), subject to {@code maxRedirects}. */
     record RedirectTarget(Path newTarget) implements Resolution {
         public RedirectTarget {
             Objects.requireNonNull(newTarget, "newTarget must not be null");
         }
     }
 
-    /** EN: Move the source file to a quarantine path and finish as {@code QUARANTINED}. / RU: Переместить исходный файл в карантин и завершить со статусом {@code QUARANTINED}. */
+    /** Move the source file to a quarantine path and finish as {@code QUARANTINED}. */
     record Quarantine(Path quarantineTarget) implements Resolution {
         public Quarantine {
             Objects.requireNonNull(quarantineTarget, "quarantineTarget must not be null");
         }
     }
 
-    /** EN: Delete the source file and finish as {@code DELETED}. / RU: Удалить исходный файл и завершить со статусом {@code DELETED}. */
+    /** Delete the source file and finish as {@code DELETED}. */
     record DeleteSource() implements Resolution {}
 
-    /** EN: Switch the current {@code MOVE} operation into {@code COPY} and continue. / RU: Перевести текущую операцию {@code MOVE} в режим {@code COPY} и продолжить. */
+    /** Switch the current {@code MOVE} operation into {@code COPY} and continue. */
     record DegradeToCopy() implements Resolution {}
 
-    /** EN: Delete the newly created target file after source removal failed and finish as {@code ROLLED_BACK}. / RU: Удалить созданный целевой файл после сбоя удаления исходника ({@code ROLLED_BACK}). */
+    /** Delete the newly created target file after source removal failed and finish as {@code ROLLED_BACK}. */
     record RollbackTarget() implements Resolution {}
 
-    /** EN: Keep the committed target copy and source file, finishing as {@code COPIED_SOURCE_RETAINED}. / RU: Оставить и копию, и исходник, завершив со статусом {@code COPIED_SOURCE_RETAINED}. */
+    /** Keep the committed target copy and source file, finishing as {@code COPIED_SOURCE_RETAINED}. */
     record KeepCopy() implements Resolution {}
 
-    /** EN: Skip this file without modifying source or target ({@code SKIPPED}). / RU: Пропустить файл без изменений ({@code SKIPPED}). */
+    /** Skip this file without modifying source or target ({@code SKIPPED}). */
     record Skip() implements Resolution {}
 
-    /** EN: Fail this operation ({@code FAILED} or {@code FilerException} if configured). / RU: Завершить операцию с ошибкой ({@code FAILED} или {@code FilerException}). */
+    /** Fail this operation ({@code FAILED} or {@code FilerException} if configured). */
     record Fail(Throwable cause) implements Resolution {}
 
-    // --- Factory helpers / Фабричные методы ---
+    // --- Factory helpers ---
 
     static Resolution pass() {
         return PassInstance.VALUE;

@@ -24,11 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * EN: Concurrency, backpressure ({@code maxConcurrency}, {@code BLOCK_CALLER}, {@code REJECT}),
+ * Concurrency, backpressure ({@code maxConcurrency}, {@code BLOCK_CALLER}, {@code REJECT}),
  * and caller-driven directory traversal usage examples for {@link Filer}.
- * <p>
- * RU: Тесты параллелизма, backpressure ({@code maxConcurrency}, {@code BLOCK_CALLER}, {@code REJECT})
- * и пример обхода каталога на стороне вызывающего кода с использованием {@link Filer}.
  */
 class FilerConcurrencyAndBackpressureTest {
 
@@ -142,11 +139,8 @@ class FilerConcurrencyAndBackpressureTest {
     }
 
     /**
-     * EN: Usage example demonstrating how callers traverse a directory tree externally while delegating
+     * Usage example demonstrating how callers traverse a directory tree externally while delegating
      * each single-file move to {@link Filer} with automatic backpressure (default concurrency = 5).
-     * <p>
-     * RU: Пример использования: вызывающая сторона сама обходит дерево каталогов, а каждый файл
-     * асинхронно передаёт в {@link Filer} с автоматическим backpressure (по умолчанию 5 операций одновременно).
      */
     @Test
     void exampleMoveEntireDirectoryTreeUsingFiler(@TempDir Path tempDir) throws IOException {

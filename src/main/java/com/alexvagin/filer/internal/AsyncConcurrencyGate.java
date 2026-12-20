@@ -17,13 +17,9 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * EN: Concurrency limiter and backpressure gate controlling how many file operations execute simultaneously.
+ * Concurrency limiter and backpressure gate controlling how many file operations execute simultaneously.
  * Guarantees at most {@code maxConcurrency} active operations at any moment while bounding queued tasks
  * according to {@link BackpressureStrategy} ({@code BLOCK_CALLER}, {@code REJECT}, or {@code UNBOUNDED}).
- * <p>
- * RU: Лимитер параллелизма и механизм backpressure для контроля одновременного числа файловых операций.
- * Гарантирует не более {@code maxConcurrency} активных операций одновременно и управляет очередью ожидания
- * согласно {@link BackpressureStrategy} ({@code BLOCK_CALLER}, {@code REJECT} или {@code UNBOUNDED}).
  */
 public final class AsyncConcurrencyGate implements AutoCloseable {
 
@@ -51,8 +47,7 @@ public final class AsyncConcurrencyGate implements AutoCloseable {
         this.maxPendingOperations = maxPendingOperations;
         this.strategy = Objects.requireNonNull(strategy, "strategy must not be null");
         this.virtualExecutor = Executors.newVirtualThreadPerTaskExecutor();
-        // EN: Small daemon pool dedicated to AsynchronousFileChannel completion callbacks.
-        // RU: Компактный пул daemon-потоков для callback'ов AsynchronousFileChannel.
+        // Small daemon pool dedicated to AsynchronousFileChannel completion callbacks.
         int ioThreads = Math.max(2, Math.min(maxConcurrency, Runtime.getRuntime().availableProcessors()));
         this.channelIoExecutor = Executors.newFixedThreadPool(ioThreads, r -> {
             Thread t = new Thread(r, "filer-async-io");
@@ -93,12 +88,9 @@ public final class AsyncConcurrencyGate implements AutoCloseable {
     }
 
     /**
-     * EN: Submits a task subject to concurrency and backpressure limits.
+     * Submits a task subject to concurrency and backpressure limits.
      * The {@code taskFn} receives an {@link AtomicBoolean} cancellation flag and returns a future that completes
      * when the operation finishes.
-     * <p>
-     * RU: Отправляет задачу с учётом лимита параллелизма и стратегии backpressure.
-     * Функция {@code taskFn} получает флаг отмены {@link AtomicBoolean} и возвращает future завершения операции.
      */
     public <T> CompletableFuture<T> submit(
             Function<AtomicBoolean, CompletableFuture<T>> taskFn,
@@ -155,8 +147,7 @@ public final class AsyncConcurrencyGate implements AutoCloseable {
         }
 
         if (rejected) {
-            // EN: Execute rejection handler asynchronously on virtual thread so caller never blocks.
-            // RU: Выполняем обработчик отказа асинхронно на виртуальном потоке, не блокируя вызывающего.
+            // Execute rejection handler asynchronously on virtual thread so caller never blocks.
             CompletableFuture<T> rejFuture = new CompletableFuture<>();
             virtualExecutor.execute(() -> {
                 try {
@@ -174,8 +165,7 @@ public final class AsyncConcurrencyGate implements AutoCloseable {
             return rejFuture;
         }
 
-        // EN: Wire external cancellation from caller's CompletableFuture into the task flag and pending queue.
-        // RU: Пробрасываем внешнюю отмену CompletableFuture во флаг задачи и очищаем очередь ожидания.
+        // Wire external cancellation from caller's CompletableFuture into the task flag and pending queue.
         task.result.whenComplete((v, ex) -> {
             if (task.result.isCancelled()) {
                 task.cancelled.set(true);

@@ -17,11 +17,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * EN: Validates image files (JPEG, PNG, TIFF) by verifying format headers, protecting against
+ * Validates image files (JPEG, PNG, TIFF) by verifying format headers, protecting against
  * decompression bombs (width/height/pixel limits), and strictly decoding pixel data via ImageIO.
- * <p>
- * RU: Проверяет изображения (JPEG, PNG, TIFF): проверяет заголовки формата, защищает от
- * decompression bomb (лимиты ширины/высоты/пикселей) и выполняет полное декодирование пикселей через ImageIO.
  */
 public class ImageFileChecker extends FileChecker {
 
@@ -61,8 +58,7 @@ public class ImageFileChecker extends FileChecker {
     }
 
     /**
-     * EN: Validates an image and returns detailed metadata (normalized format, dimensions, and {@link CheckResult}).
-     * RU: Проверяет изображение и возвращает детальные метаданные (нормализованный формат, размеры и {@link CheckResult}).
+     * Validates an image and returns detailed metadata (normalized format, dimensions, and {@link CheckResult}).
      */
     public ValidationDetails validate(final Path path) {
         CheckResult basicFailure = validateBasicPath(path);
@@ -133,8 +129,7 @@ public class ImageFileChecker extends FileChecker {
                 return new ValidationDetails(
                         CheckResult.valid(name()), normalizedFormat, img.getWidth(), img.getHeight());
             } finally {
-                // EN: Always release native/ImageIO reader resources even on decode exceptions.
-                // RU: Всегда освобождаем ресурсы ImageReader даже при ошибках декодирования.
+                // Always release native/ImageIO reader resources even on decode exceptions.
                 reader.dispose();
             }
         } catch (IOException | RuntimeException e) {
@@ -160,8 +155,7 @@ public class ImageFileChecker extends FileChecker {
     }
 
     /**
-     * EN: Detailed image validation outcome.
-     * RU: Детальный результат проверки изображения.
+     * Detailed image validation outcome.
      */
     public record ValidationDetails(
             CheckResult checkResult,
